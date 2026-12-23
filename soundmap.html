@@ -1088,23 +1088,92 @@ function layoutMarkers() {
       }
     }
   }
+  const unitY = mapPoint(0, 1);
+  const unitX = mapPoint(1, 0);
+  const pxPerUnit = unitY.y - origin.y || 1;
+  const pxPerUnitX = unitX.x - origin.x || 1;
+  const mapRect = document.getElementById('mapRegion').getBoundingClientRect();
+  const shortcuts = document.querySelector('.region-shortcuts');
+  const minLabelY = shortcuts ? (shortcuts.getBoundingClientRect().bottom - mapRect.top + 14) : 16;
+  const labels = [...document.querySelectorAll('.region-label')].map(label => {
+    const anchor = mapPoint(Number(label.dataset.ax), Number(label.dataset.ay));
+    const hw = Math.abs(label.getComputedTextLength() * pxPerUnitX) / 2 + 8;
+    return {
+      label,
+      ax: Number(label.dataset.ax),
+      ay: Number(label.dataset.ay),
+      x: anchor.x,
+      y: anchor.y,
+      hw,
+      hh: 11
+    };
+  });
+  for (let pass = 0; pass < 12; pass++) {
+    labels.forEach(lab => {
+      const box = { cx: lab.x, cy: Math.max(minLabelY, lab.y - 26), hw: lab.hw, hh: lab.hh };
+      placed.forEach(p => {
+        const nx = Math.max(box.cx - box.hw, Math.min(p.dx, box.cx + box.hw));
+        const ny = Math.max(box.cy - box.hh, Math.min(p.dy, box.cy + box.hh));
+        let dx = p.dx - nx;
+        let dy = p.dy - ny;
+        let dist = Math.hypot(dx, dy);
+        const min = p.r + 6;
+        if (dist < min) {
+          if (dist < 0.01) { dx = 0; dy = 1; dist = 1; }
+          const push = min - dist;
+          p.dx += (dx / dist) * push;
+          p.dy += (dy / dist) * push;
+        }
+      });
+    });
+  }
+  for (let pass = 0; pass < 16; pass++) {
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        let dx = placed[j].dx - placed[i].dx;
+        let dy = placed[j].dy - placed[i].dy;
+        let dist = Math.hypot(dx, dy) || 0.01;
+        const min = placed[i].r + placed[j].r + 22;
+        if (dist < min) {
+          const push = (min - dist) / 2;
+          dx /= dist;
+          dy /= dist;
+          placed[i].dx -= dx * push;
+          placed[i].dy -= dy * push;
+          placed[j].dx += dx * push;
+          placed[j].dy += dy * push;
+        }
+      }
+    }
+  }
   placed.forEach(p => {
     p.cluster.btn.style.left = p.dx + 'px';
     p.cluster.btn.style.top = p.dy + 'px';
   });
-  const unit = mapPoint(0, 1);
-  const pxPerUnit = unit.y - origin.y || 1;
-  document.querySelectorAll('.region-label').forEach(label => {
-    const ax = Number(label.dataset.ax);
-    const ay = Number(label.dataset.ay);
-    const anchor = mapPoint(ax, ay);
-    let nearest = placed[0];
-    placed.forEach(p => {
-      if (Math.hypot(p.dx - anchor.x, p.dy - anchor.y) < Math.hypot(nearest.dx - anchor.x, nearest.dy - anchor.y)) nearest = p;
-    });
-    const near = nearest && Math.hypot(nearest.dx - anchor.x, nearest.dy - anchor.y) < 90;
-    const targetY = near ? nearest.dy - nearest.r - 18 : anchor.y - 22;
-    label.setAttribute('y', ay + (targetY - anchor.y) / pxPerUnit);
+  labels.forEach(lab => {
+    const candidates = [
+      { x: lab.x, y: lab.y - 26 },
+      { x: lab.x, y: lab.y - 52 },
+      { x: lab.x, y: lab.y - 76 },
+      { x: lab.x - lab.hw - 22, y: lab.y - 6 },
+      { x: lab.x + lab.hw + 22, y: lab.y - 6 },
+      { x: lab.x, y: lab.y + 30 }
+    ];
+    let choice = candidates[0];
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (c.y < minLabelY) continue;
+      const box = { left: c.x - lab.hw, right: c.x + lab.hw, top: c.y - lab.hh, bottom: c.y + 4 };
+      const hit = placed.some(p => rectsOverlap(box, {
+        left: p.dx - p.r - 4,
+        right: p.dx + p.r + 4,
+        top: p.dy - p.r - 4,
+        bottom: p.dy + p.r + 4
+      }, 0));
+      if (!hit) { choice = c; break; }
+    }
+    lab.label.setAttribute('x', lab.ax + (choice.x - lab.x) / pxPerUnitX);
+    lab.label.setAttribute('y', lab.ay + (choice.y - lab.y) / pxPerUnit);
   });
   if (openedCluster) placeClusterList(openedCluster);
 }
