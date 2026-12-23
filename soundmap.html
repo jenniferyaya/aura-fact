@@ -258,19 +258,24 @@ body::after {
   backdrop-filter: blur(8px);
 }
 .ctrl-btn:hover { border-color: var(--btn-hover-border); color: var(--btn-hover-text); }
-.ctrl-btn.active { border-color: var(--text-accent); color: var(--text-accent); }
+.ctrl-btn.active { border-color: var(--text-accent); color: #EDECEA; }
 
 #startBtn.walking { border-color: var(--text-accent); color: var(--text-accent); }
 
 /* ── AUDIBLE STRIP ──────────────────────────────────────────── */
 .audible-strip {
   position: absolute;
-  bottom: 24px;
-  right: 32px;
+  top: auto;
+  right: auto;
+  bottom: 20px;
+  left: 240px;
   z-index: 10;
-  text-align: right;
+  text-align: left;
   pointer-events: none;
-  max-width: 40%;
+  width: min(560px, calc(100% - 460px));
+  background: rgba(12,12,12,0.9);
+  border: 1px solid rgba(237,236,234,0.35);
+  padding: 10px 14px;
 }
 
 .audible-label {
@@ -285,21 +290,22 @@ body::after {
 .audible-items {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  align-items: flex-end;
+  gap: 8px;
+  align-items: stretch;
 }
 
 .audible-item {
   font-family: 'DM Mono', monospace;
   font-size: 9px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 260px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
   opacity: 0;
   transition: opacity 0.4s ease;
+  line-height: 1.45;
 }
 .audible-item.visible { opacity: 1; }
 .audible-item.loud { color: var(--text-primary); }
@@ -402,15 +408,20 @@ body::after {
 /* ── WALK OVERLAY (pre-start) ───────────────────────────────── */
 .walk-overlay {
   position: absolute;
-  inset: 0;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, calc(100% - 32px));
+  padding: 28px 22px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(10,10,10,0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(12,12,12,0.92);
+  border: 1px solid rgba(237,236,234,0.4);
   z-index: 20;
-  gap: 16px;
+  gap: 14px;
   transition: opacity 0.4s ease;
 }
 .walk-overlay.hidden { opacity: 0; pointer-events: none; }
@@ -580,17 +591,140 @@ body::after {
   .about-content { padding: 24px 20px 36px; }
   .walk-overlay-title { font-size: 18px; }
 }
+
+.soundmap-page { display: flex; flex-direction: column; min-height: 100dvh; }
+.page-header h1 { color: #2a2a2a; }
+.page-header-sub, .about-toggle-label, .about-toggle-arrow { color: #3A3A3A; }
+.page-header-note, .about-content p { color: #2a2a2a; }
+.page-header-note {
+  font-family: "Libre Baskerville", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 36em;
+  text-align: right;
+}
+.about-toggle-label, .about-toggle-arrow { font-size: 12px; }
+.map-region {
+  flex: 1 0 auto;
+  height: calc(100dvh - var(--nav-h) - 168px);
+  min-height: 340px;
+  max-height: calc(100dvh - var(--nav-h) - 140px);
+}
+#soundmap-svg { min-height: 0; height: 100%; }
+.region-label { font-size: 12px; fill: #EDECEA; }
+.ctrl-btn, .walk-overlay-sub, .key-hint, .audible-label, .audible-item, .tooltip-id, .tooltip-loc, .tooltip-no-audio {
+  color: #EDECEA;
+  font-size: 12px;
+}
+.ctrl-btn { border-color: #EDECEA; letter-spacing: 0.12em; min-height: 44px; }
+.walk-overlay-sub { letter-spacing: 0.04em; text-transform: none; max-width: 34em; line-height: 1.5; padding: 0 24px; }
+.walk-start-btn { color: #EDECEA; border-color: #EDECEA; font-size: 12px; min-height: 44px; }
+.region-shortcuts {
+  position: absolute; top: 12px; left: 12px; z-index: 25;
+  display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 24px);
+}
+.region-shortcuts button, #clusterListClose {
+  font-family: "DM Mono", monospace; font-size: 12px; letter-spacing: 0.06em;
+  color: #EDECEA; background: rgba(12,12,12,0.88); border: 1px solid #EDECEA;
+  min-height: 44px; padding: 0 12px; cursor: pointer;
+}
+.cluster-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.cluster-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #EDECEA;
+  background: #EDECEA;
+  color: #0C0C0C;
+  font-family: "DM Mono", monospace;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(12,12,12,0.55);
+}
+.cluster-marker.is-audible {
+  box-shadow: 0 0 0 7px rgba(237,236,234,0.22);
+}
+.cluster-marker:focus-visible {
+  outline: 2px solid #AD472F;
+  outline-offset: 3px;
+}
+.cluster-list {
+  position: absolute; top: 72px; left: 12px; z-index: 30;
+  width: min(300px, calc(100% - 24px));
+  max-height: calc(100% - 24px); overflow: hidden;
+  background: rgba(12,12,12,0.96); border: 1px solid #EDECEA;
+  color: #EDECEA; padding: 14px 16px 16px;
+  display: flex; flex-direction: column;
+}
+.cluster-list ul { overflow: auto; min-height: 0; }
+.cluster-list[hidden] { display: none !important; }
+.cluster-list-label { font-family: "DM Mono", monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+.cluster-list ul { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.cluster-list a { color: #EDECEA; font-family: "Libre Baskerville", serif; font-style: italic; font-size: 16px; text-decoration: none; }
+.cluster-list li span { display: block; font-family: "DM Mono", monospace; font-size: 12px; margin-top: 2px; }
+.cluster-dot { fill: #EDECEA; cursor: pointer; }
+.cluster-count { font-family: "DM Mono", monospace; font-size: 11px; fill: #0C0C0C; pointer-events: none; }
+.audible-item a {
+  color: #EDECEA;
+  pointer-events: auto;
+  text-decoration: none;
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.45;
+}
+.audible-strip { pointer-events: none; text-align: left; }
+@media (max-width: 800px) {
+  .page-header-note { text-align: left; }
+  .map-region { height: calc(100dvh - var(--nav-h) - 210px); max-height: none; }
+  .walk-overlay {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    transform: none;
+    width: calc(100% - 24px);
+    padding: 16px 14px 14px;
+  }
+  .audible-strip {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 68px;
+    width: auto;
+    text-align: left;
+    max-width: none;
+    max-height: 30%;
+    overflow: auto;
+  }
+  .map-controls { left: 12px; bottom: 12px; }
+}
+
 </style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- Nav -->
 <nav id="site-nav">
   <a href="index.html" class="nav-logo">Aurafact</a>
-  <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+  <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
     <span></span><span></span><span></span>
   </button>
-  <ul class="nav-links">
+  <ul class="nav-links" id="site-menu">
     <li><a href="archive.html">Archive</a></li>
     <li><a href="soundmap.html" class="active">Soundmap</a></li>
     <li><a href="fieldguide.html">Field Guide</a></li>
@@ -598,7 +732,7 @@ body::after {
   </ul>
 </nav>
 
-<div class="soundmap-page">
+<main class="soundmap-page">
 
   <!-- Page header -->
   <div class="page-header">
@@ -607,12 +741,22 @@ body::after {
       <p class="page-header-sub" id="specimenCount"></p>
     </div>
     <div class="header-right">
-      <p class="page-header-sub">Drag or click the map to move.<br>Arrow keys for fine control.</p>
+      <p class="page-header-note">Each point is placed by the recording’s location and treated as approximate; nearness brings a recording up, and distance returns it to silence.</p>
     </div>
   </div>
 
   <!-- Map -->
-  <div class="map-region" id="mapRegion">
+  <div class="map-region" id="mapRegion" role="region" aria-label="Soundmap. Approximate geography. Arrow keys move the listener.">
+    <div class="region-shortcuts" role="group" aria-label="Regions">
+      <button type="button" data-region="North America">North America</button>
+      <button type="button" data-region="Europe">Europe</button>
+      <button type="button" data-region="Africa">Africa</button>
+    </div>
+    <div id="clusterList" class="cluster-list" hidden>
+      <p class="cluster-list-label" id="clusterListLabel"></p>
+      <ul id="clusterListItems"></ul>
+      <button type="button" id="clusterListClose">Close</button>
+    </div>
 
     <!-- Walk start overlay -->
     <div class="walk-overlay" id="walkOverlay">
@@ -623,7 +767,7 @@ body::after {
 
     <!-- The map SVG -->
     <svg id="soundmap-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"
-         role="application" aria-label="Aurafact soundmap — drag the red point to explore recordings by location"
+         aria-label="Listener on the soundmap"
          tabindex="0">
 
       <!-- Background grid — subtle reference lines -->
@@ -643,6 +787,7 @@ body::after {
               tabindex="0" role="button" aria-label="Listener position — drag or use arrow keys"/>
 
     </svg>
+    <div class="cluster-markers" id="clusterMarkers"></div>
 
     <!-- Keyboard hint -->
     <div class="key-hint">Arrow keys to move</div>
@@ -680,70 +825,30 @@ body::after {
     </div>
   </div>
 
-</div><!-- /soundmap-page -->
+</main><!-- /soundmap-page -->
 
 <!-- Footer -->
 <footer class="site-footer">
-  <div class="footer-nav">
-    <div class="footer-col">
-      <span class="footer-col-label">Navigate</span>
-      <ul>
-        <li><a href="archive.html">Archive Explorer</a></li>
-        <li><a href="fieldguide.html">Field Guide</a></li>
-        <li><a href="soundmap.html">Soundmap</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <span class="footer-col-label">About</span>
-      <ul>
-        <li><a href="fieldguide.html">Field Guide</a></li>
-        <li><a href="fieldguide.html#principles">Recording Standards</a></li>
-        <li><span class="footer-submit-label">Submit a Recording:</span><br><a href="mailto:jennifalanga@gmail.com" class="footer-email">jennifalanga@gmail.com</a><button class="footer-copy-btn" onclick="navigator.clipboard.writeText('jennifalanga@gmail.com')" title="Copy email">⊕</button></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <span class="footer-col-label">Archive</span>
-      <ul>
-        <li><a href="archive.html">Chronological Index</a></li>
-        <li><a href="glossary.html">Glossary</a></li>
-      </ul>
-    </div>
+  <ul class="footer-links">
+    <li><a href="archive.html">Archive</a></li>
+    <li><a href="soundmap.html">Soundmap</a></li>
+    <li><a href="fieldguide.html">Field Guide</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+  <div class="footer-contact">
+    <span>Submit a recording</span>
+    <a class="footer-email" href="mailto:jennifalanga@gmail.com">jennifalanga@gmail.com</a>
+    <button type="button" class="footer-copy-btn" data-email="jennifalanga@gmail.com">Copy</button>
   </div>
   <div class="footer-bottom">
-    <p class="footer-copy">
-      © 2026 Aurafact — Environmental Sound Archive<br>
-      A project by Jenni Falanga &nbsp;·&nbsp; Preserving Acoustic Memory
-    </p>
-    <p class="footer-time" id="footerTime"></p>
+    <p class="footer-copy">© 2026 Aurafact — Environmental Sound Archive<br>A project by Jenni Falanga · Preserving Acoustic Memory</p>
+    <p class="footer-time" id="footerTime">UTC</p>
   </div>
 </footer>
 
 
+<script src="specimens.js"></script>
 <script>
-/* ── MOBILE NAV TOGGLE ───────────────────────────────────────── */
-(function() {
-  var nav = document.getElementById('site-nav');
-  var btn = document.querySelector('.nav-toggle');
-  var links = document.querySelectorAll('.nav-links a');
-  if (!nav || !btn) return;
-  function open()  { nav.classList.add('nav-open'); btn.setAttribute('aria-expanded','true'); }
-  function close() { nav.classList.remove('nav-open'); btn.setAttribute('aria-expanded','false'); }
-  btn.addEventListener('click', function() { nav.classList.contains('nav-open') ? close() : open(); });
-  links.forEach(function(a) { a.addEventListener('click', close); });
-})();
-
-/* ── FOOTER TIME ────────────────────────────────────────────── */
-(function() {
-  var el = document.getElementById('footerTime');
-  if (!el) return;
-  function update() {
-    var now = new Date();
-    el.textContent = now.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-  }
-  update();
-  setInterval(update, 1000);
-})();
-
 /* ── ABOUT TOGGLE ───────────────────────────────────────────── */
 (function() {
   var section = document.getElementById('aboutSection');
@@ -759,200 +864,7 @@ body::after {
    SPECIMENS — with approximate coords
    All coords are approximate, derived from place-name only.
    ══════════════════════════════════════════════════════════════ */
-const SPECIMENS = [
-  {
-    id: 'AF-0001',
-    artifact: '2022 World Cup Watch Party',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0001-world-cup-watch-party-ottawa-2022.mp3',
-    coords: [45.424, -75.692], // approximate — downtown Ottawa
-  },
-  {
-    id: 'AF-0002',
-    artifact: '2022 World Cup Watch Party',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0002-world-cup-watch-party-ottawa-2022.mp3',
-    coords: [45.424, -75.692], // approximate — same event as AF-0001
-  },
-  {
-    id: 'AF-0003',
-    artifact: '2022 World Cup Watch Party',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0003-world-cup-watch-party-ottawa-2022.mp3',
-    coords: [45.424, -75.692], // approximate — same event as AF-0001
-  },
-  {
-    id: 'AF-0004',
-    artifact: 'Evening Motorcycle Passage',
-    location: 'Marseille, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0004-evening-motorcycle-marseille-2023.mp3',
-    coords: [43.298, 5.374], // approximate — Marseille city centre
-  },
-  {
-    id: 'AF-0005',
-    artifact: 'River Edge Flow',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0005-petrie-island-ottawa-2023.mp3',
-    coords: [45.473, -75.556], // approximate — Petrie Island shoreline, east Ottawa
-  },
-  {
-    id: 'AF-0006',
-    artifact: 'Spring Canopy Chorus',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0006-birdsong-donaldst-ottawa-2023.mp3',
-    coords: [45.434, -75.678], // approximate — Donald St green space, Ottawa
-  },
-  {
-    id: 'AF-0007',
-    artifact: 'Marché Street Corridor',
-    location: 'Kinshasa, DRC',
-    region: 'Africa',
-    audio: 'audio/AF-0007-market-kinshasa-2021.mp3',
-    coords: [-4.322, 15.322], // approximate — Kinshasa city centre
-  },
-  {
-    id: 'AF-0008',
-    artifact: '2014 World Cup Watch Party',
-    location: 'Kinshasa, DRC',
-    region: 'Africa',
-    audio: 'audio/AF-0008-worldcup-kinshasa-2021.mp3',
-    coords: [-4.322, 15.322], // approximate — Kinshasa city centre
-  },
-  {
-    id: 'AF-0009',
-    artifact: 'Stockholm City Tram',
-    location: 'Stockholm, SE',
-    region: 'Europe',
-    audio: 'audio/AF-0009-citytram-stockholm-2022.mp3',
-    coords: [59.332, 18.065], // approximate — central Stockholm tram network
-  },
-  {
-    id: 'AF-0010',
-    artifact: 'Stockholm New Years Night',
-    location: 'Stockholm, SE',
-    region: 'Europe',
-    audio: 'audio/AF-0010-newyearsparty-stockholm-2022.mp3',
-    coords: [59.334, 18.068], // approximate — central Stockholm
-  },
-  {
-    id: 'AF-0011',
-    artifact: 'Lyon vs PSG Match',
-    location: 'Lyon, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0011-soccer-psg-lyon-2023.mp3',
-    coords: [45.748, 4.839], // approximate — Groupama Stadium area, Lyon
-  },
-  {
-    id: 'AF-0012',
-    artifact: 'St. Patrick’s Day Bar Interior',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0012-st-paddys-day-ottawa-2026.mp3',
-    coords: [45.421, -75.696], // approximate — downtown Ottawa bar district
-  },
-  {
-    id: 'AF-0013',
-    artifact: 'Domestic Bath Preparation',
-    location: 'Ottawa, CA',
-    region: 'North America',
-    audio: 'audio/AF-0013-bathtub-ottawa-2020.mp3',
-    coords: [45.420, -75.700], // approximate — Ottawa, city-level only
-  },
-  {
-    id: 'AF-0014',
-    artifact: 'Basketball Dribble',
-    location: 'Paris, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0014-basketball-paris-2020.mp3',
-    coords: [48.860, 2.349], // approximate — Paris city centre
-  },
-  {
-    id: 'AF-0015',
-    artifact: 'Shoreline (Rock Edge)',
-    location: 'Marseille, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0015-windocean-marseille-2025.mp3',
-    coords: [43.288, 5.352], // approximate — Corniche coastal area, Marseille
-  },
-  {
-    id: 'AF-0016',
-    artifact: 'Corsican Song (Street Terrace)',
-    location: 'Marseille, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0016-corsicansingers-marseille-2025.mp3',
-    coords: [43.295, 5.380], // approximate — Le Panier / Vieux-Port area
-  },
-  {
-    id: 'AF-0017',
-    artifact: 'World Rugby Championship Night Crowd',
-    location: 'Marseille, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0017-worldrugbychampionship-marseille-2023.mp3',
-    coords: [43.302, 5.370], // approximate — Marseille city centre terrace
-  },
-  {
-    id: 'AF-0018',
-    artifact: 'Elevator Transit',
-    location: 'Lyon, FR',
-    region: 'Europe',
-    audio: 'audio/AF-0018-elevatordown-lyon-2023.mp3',
-    coords: [45.757, 4.832], // approximate — Lyon city centre
-  },
-  {
-    id: 'AF-0019',
-    artifact: 'Arlanda Departure',
-    location: 'Stockholm, SE',
-    region: 'Europe',
-    audio: 'audio/AF-0019-flying-stockholm-2022.mp3',
-    coords: [59.648, 17.932], // approximate — Arlanda Airport, north of Stockholm
-  },
-  {
-    id: 'AF-0020',
-    artifact: 'Pub Concert Ambience',
-    location: 'Gatineau, QC',
-    region: 'North America',
-    audio: 'audio/AF-0020-minotaure-2026.mp3',
-    coords: [45.478, -75.701], // approximate — Gatineau city centre
-  },
-  {
-    id: 'AF-0021',
-    artifact: 'Applause and Pub Tone',
-    location: 'Gatineau, QC',
-    region: 'North America',
-    audio: 'audio/AF-0021-minotaure-applause-2026.mp3',
-    coords: [45.478, -75.701], // approximate — same venue as AF-0020
-  },
-  {
-    id: 'AF-0022',
-    artifact: 'Lakeshore Drift',
-    location: 'Ottawa, ON',
-    region: 'North America',
-    audio: 'audio/AF-0022-ottawa-lakeshore-2026.mp3',
-    coords: [45.348, -75.863], // approximate — Lac Deschênes shoreline, SW Ottawa
-  },
-  {
-    id: 'AF-0023',
-    artifact: 'Umbrella Canopy (Pedestrian Transit)',
-    location: 'Ottawa, ON',
-    region: 'North America',
-    audio: 'audio/AF-0023-ottawa-umbrella-2026.mp3',
-    coords: [45.422, -75.690], // approximate — Ottawa, city-level
-  },
-  {
-    id: 'AF-0024',
-    artifact: 'Spring Passage',
-    location: 'Ottawa, ON',
-    region: 'North America',
-    audio: 'audio/AF-0024-ottawa-morning-2026.mp3',
-    coords: [45.419, -75.704], // approximate — Ottawa shared path
-  },
-];
+/* Specimen records live in specimens.js */
 
 /* ══════════════════════════════════════════════════════════════
    PROJECTION
@@ -1053,6 +965,8 @@ const tooltip = document.getElementById('tooltip');
     const t = document.createElementNS(ns, 'text');
     t.setAttribute('x', pos.x);
     t.setAttribute('y', pos.y - 22);
+    t.dataset.ax = pos.x;
+    t.dataset.ay = pos.y;
     t.setAttribute('text-anchor', 'middle');
     t.setAttribute('class', 'region-label');
     t.textContent = name.toUpperCase();
@@ -1060,41 +974,306 @@ const tooltip = document.getElementById('tooltip');
   });
 })();
 
-// Specimen dots
-const dotEls = {}; // id → { circle, ring }
+// Clusters — recordings within 20 svg px share one marked point
 const ns = 'http://www.w3.org/2000/svg';
-
-SPECIMENS.forEach(spec => {
-  if (!spec.coords) return;
-  const pos = project(spec.coords[0], spec.coords[1]);
-  const hasAudio = !!spec.audio;
-
-  // Outer ring (shows when audible)
-  const ring = document.createElementNS(ns, 'circle');
-  ring.setAttribute('cx', pos.x);
-  ring.setAttribute('cy', pos.y);
-  ring.setAttribute('r', 14);
-  ring.setAttribute('class', 'specimen-ring');
-  dotsG.appendChild(ring);
-
-  // Dot
-  const circle = document.createElementNS(ns, 'circle');
-  circle.setAttribute('cx', pos.x);
-  circle.setAttribute('cy', pos.y);
-  circle.setAttribute('r', 4);
-  circle.setAttribute('class', 'specimen-dot ' + (hasAudio ? 'has-audio' : 'no-audio'));
-  circle.setAttribute('data-id', spec.id);
-  dotsG.appendChild(circle);
-
-  dotEls[spec.id] = { circle, ring, pos };
-
-  // Tooltip events
-  circle.addEventListener('mouseenter', function(e) { showTooltip(spec, e); });
-  circle.addEventListener('mouseleave', hideTooltip);
-  circle.addEventListener('mousemove', function(e) { moveTooltip(e); });
-  circle.addEventListener('focus', function(e) { showTooltip(spec, e); });
-  circle.addEventListener('blur', hideTooltip);
+const CLUSTER_PX = 8;
+const plottedNodes = SPECIMENS.filter(s => s.coords).map(spec => ({
+  spec,
+  pos: project(spec.coords[0], spec.coords[1])
+}));
+const parent = plottedNodes.map((_, i) => i);
+function findNode(i) {
+  while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+  return i;
+}
+for (let i = 0; i < plottedNodes.length; i++) {
+  for (let j = i + 1; j < plottedNodes.length; j++) {
+    const d = Math.hypot(plottedNodes[i].pos.x - plottedNodes[j].pos.x, plottedNodes[i].pos.y - plottedNodes[j].pos.y);
+    if (d <= CLUSTER_PX) {
+      const a = findNode(i), b = findNode(j);
+      if (a !== b) parent[b] = a;
+    }
+  }
+}
+const grouped = {};
+plottedNodes.forEach((node, i) => {
+  const root = findNode(i);
+  (grouped[root] || (grouped[root] = [])).push(node);
 });
+const clusters = Object.values(grouped).map((members, idx) => {
+  const x = members.reduce((sum, m) => sum + m.pos.x, 0) / members.length;
+  const y = members.reduce((sum, m) => sum + m.pos.y, 0) / members.length;
+  const places = [...new Set(members.map(m => m.spec.location.split(',')[0]))];
+  return {
+    id: 'cluster-' + idx,
+    x, y, members,
+    region: members[0].spec.region,
+    label: places.join(' · ')
+  };
+});
+const specCluster = {};
+
+const markerLayer = document.getElementById('clusterMarkers');
+let openedCluster = null;
+
+clusters.forEach(cluster => {
+  const count = cluster.members.length;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cluster-marker';
+  btn.textContent = String(count);
+  btn.setAttribute('aria-label', cluster.label + ', ' + count + (count === 1 ? ' recording' : ' recordings'));
+  cluster.btn = btn;
+  cluster.members.forEach(m => { specCluster[m.spec.id] = cluster; });
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    setListenerPos(cluster.x + 18, cluster.y + 8);
+    openCluster(cluster);
+  });
+  btn.addEventListener('mouseenter', function(e) {
+    document.getElementById('tt-id').textContent = count + (count === 1 ? ' recording' : ' recordings');
+    document.getElementById('tt-name').textContent = cluster.label;
+    document.getElementById('tt-loc').textContent = cluster.region;
+    document.getElementById('tt-noaudio').textContent = 'Open the list';
+    tooltip.classList.add('visible');
+    moveTooltip(e);
+  });
+  btn.addEventListener('mousemove', function(e) { moveTooltip(e); });
+  btn.addEventListener('mouseleave', hideTooltip);
+  btn.addEventListener('focus', function() {
+    document.getElementById('tt-id').textContent = count + (count === 1 ? ' recording' : ' recordings');
+    document.getElementById('tt-name').textContent = cluster.label;
+    document.getElementById('tt-loc').textContent = cluster.region;
+    document.getElementById('tt-noaudio').textContent = 'Open the list';
+    tooltip.classList.add('visible');
+  });
+  btn.addEventListener('blur', hideTooltip);
+  markerLayer.appendChild(btn);
+});
+
+function mapPoint(svgX, svgY) {
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+  const pt = svg.createSVGPoint();
+  pt.x = svgX;
+  pt.y = svgY;
+  const screen = pt.matrixTransform(ctm);
+  const mapRect = document.getElementById('mapRegion').getBoundingClientRect();
+  return { x: screen.x - mapRect.left, y: screen.y - mapRect.top, mapRect };
+}
+
+function layoutMarkers() {
+  const origin = mapPoint(0, 0);
+  if (!origin) return;
+  const placed = clusters.map(cluster => {
+    const p = mapPoint(cluster.x, cluster.y);
+    return { cluster, x: p.x, y: p.y, dx: p.x, dy: p.y, r: 14 };
+  });
+  for (let pass = 0; pass < 24; pass++) {
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        let dx = placed[j].dx - placed[i].dx;
+        let dy = placed[j].dy - placed[i].dy;
+        let dist = Math.hypot(dx, dy) || 0.01;
+        const min = placed[i].r + placed[j].r + 22;
+        if (dist < min) {
+          const push = (min - dist) / 2;
+          dx /= dist;
+          dy /= dist;
+          placed[i].dx -= dx * push;
+          placed[i].dy -= dy * push;
+          placed[j].dx += dx * push;
+          placed[j].dy += dy * push;
+        }
+      }
+    }
+  }
+  const unitY = mapPoint(0, 1);
+  const unitX = mapPoint(1, 0);
+  const pxPerUnit = unitY.y - origin.y || 1;
+  const pxPerUnitX = unitX.x - origin.x || 1;
+  const mapRect = document.getElementById('mapRegion').getBoundingClientRect();
+  const shortcuts = document.querySelector('.region-shortcuts');
+  const minLabelY = shortcuts ? (shortcuts.getBoundingClientRect().bottom - mapRect.top + 14) : 16;
+  const labels = [...document.querySelectorAll('.region-label')].map(label => {
+    const anchor = mapPoint(Number(label.dataset.ax), Number(label.dataset.ay));
+    const hw = Math.abs(label.getComputedTextLength() * pxPerUnitX) / 2 + 8;
+    return {
+      label,
+      ax: Number(label.dataset.ax),
+      ay: Number(label.dataset.ay),
+      x: anchor.x,
+      y: anchor.y,
+      hw,
+      hh: 11
+    };
+  });
+  for (let pass = 0; pass < 12; pass++) {
+    labels.forEach(lab => {
+      const box = { cx: lab.x, cy: Math.max(minLabelY, lab.y - 26), hw: lab.hw, hh: lab.hh };
+      placed.forEach(p => {
+        const nx = Math.max(box.cx - box.hw, Math.min(p.dx, box.cx + box.hw));
+        const ny = Math.max(box.cy - box.hh, Math.min(p.dy, box.cy + box.hh));
+        let dx = p.dx - nx;
+        let dy = p.dy - ny;
+        let dist = Math.hypot(dx, dy);
+        const min = p.r + 6;
+        if (dist < min) {
+          if (dist < 0.01) { dx = 0; dy = 1; dist = 1; }
+          const push = min - dist;
+          p.dx += (dx / dist) * push;
+          p.dy += (dy / dist) * push;
+        }
+      });
+    });
+  }
+  for (let pass = 0; pass < 16; pass++) {
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        let dx = placed[j].dx - placed[i].dx;
+        let dy = placed[j].dy - placed[i].dy;
+        let dist = Math.hypot(dx, dy) || 0.01;
+        const min = placed[i].r + placed[j].r + 22;
+        if (dist < min) {
+          const push = (min - dist) / 2;
+          dx /= dist;
+          dy /= dist;
+          placed[i].dx -= dx * push;
+          placed[i].dy -= dy * push;
+          placed[j].dx += dx * push;
+          placed[j].dy += dy * push;
+        }
+      }
+    }
+  }
+  placed.forEach(p => {
+    p.cluster.btn.style.left = p.dx + 'px';
+    p.cluster.btn.style.top = p.dy + 'px';
+  });
+  labels.forEach(lab => {
+    const candidates = [
+      { x: lab.x, y: lab.y - 26 },
+      { x: lab.x, y: lab.y - 52 },
+      { x: lab.x, y: lab.y - 76 },
+      { x: lab.x - lab.hw - 22, y: lab.y - 6 },
+      { x: lab.x + lab.hw + 22, y: lab.y - 6 },
+      { x: lab.x, y: lab.y + 30 }
+    ];
+    let choice = candidates[0];
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (c.y < minLabelY) continue;
+      const box = { left: c.x - lab.hw, right: c.x + lab.hw, top: c.y - lab.hh, bottom: c.y + 4 };
+      const hit = placed.some(p => rectsOverlap(box, {
+        left: p.dx - p.r - 4,
+        right: p.dx + p.r + 4,
+        top: p.dy - p.r - 4,
+        bottom: p.dy + p.r + 4
+      }, 0));
+      if (!hit) { choice = c; break; }
+    }
+    lab.label.setAttribute('x', lab.ax + (choice.x - lab.x) / pxPerUnitX);
+    lab.label.setAttribute('y', lab.ay + (choice.y - lab.y) / pxPerUnit);
+  });
+  if (openedCluster) placeClusterList(openedCluster);
+}
+
+function rectsOverlap(a, b, pad) {
+  pad = pad || 0;
+  return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+}
+
+function placeClusterList(cluster) {
+  const panel = document.getElementById('clusterList');
+  const map = document.getElementById('mapRegion');
+  const mapRect = map.getBoundingClientRect();
+  const panelW = Math.min(300, mapRect.width - 24);
+  panel.style.width = panelW + 'px';
+  const audible = document.getElementById('audibleStrip');
+  let limitBottom = mapRect.height - 12;
+  if (audible && audible.style.display !== 'none') {
+    const audibleTop = audible.getBoundingClientRect().top - mapRect.top;
+    if (audibleTop > 120) limitBottom = Math.min(limitBottom, audibleTop - 12);
+  }
+  panel.style.maxHeight = Math.max(180, limitBottom - 12) + 'px';
+  const panelH = Math.min(panel.offsetHeight, limitBottom - 12);
+  const obstacles = [];
+  clusters.forEach(c => {
+    const r = c.btn.getBoundingClientRect();
+    obstacles.push({
+      left: r.left - mapRect.left,
+      top: r.top - mapRect.top,
+      right: r.right - mapRect.left,
+      bottom: r.bottom - mapRect.top
+    });
+  });
+  document.querySelectorAll('.region-label').forEach(label => {
+    const r = label.getBoundingClientRect();
+    obstacles.push({
+      left: r.left - mapRect.left,
+      top: r.top - mapRect.top,
+      right: r.right - mapRect.left,
+      bottom: r.bottom - mapRect.top
+    });
+  });
+  const marker = cluster.btn.getBoundingClientRect();
+  const my = marker.top - mapRect.top + marker.height / 2;
+  function clamp(pos) {
+    return {
+      left: Math.max(12, Math.min(pos.left, mapRect.width - panelW - 12)),
+      top: Math.max(12, Math.min(pos.top, mapRect.height - panelH - 12))
+    };
+  }
+  let pos = clamp({
+    left: (marker.right - mapRect.left) + 28,
+    top: my - 40
+  });
+  for (let step = 0; step < 8; step++) {
+    const box = { left: pos.left, top: pos.top, right: pos.left + panelW, bottom: pos.top + panelH };
+    const hit = obstacles.find(o => rectsOverlap(box, o, 14));
+    if (!hit) break;
+    const toRight = hit.right + 16;
+    const below = hit.bottom + 16;
+    if (toRight + panelW <= mapRect.width - 12) pos = clamp({ left: toRight, top: pos.top });
+    else pos = clamp({ left: pos.left, top: below });
+  }
+  const room = Math.max(180, limitBottom - pos.top);
+  panel.style.maxHeight = room + 'px';
+  panel.style.left = pos.left + 'px';
+  panel.style.top = pos.top + 'px';
+}
+
+function openCluster(cluster) {
+  const panel = document.getElementById('clusterList');
+  const label = document.getElementById('clusterListLabel');
+  const list = document.getElementById('clusterListItems');
+  label.textContent = cluster.label + ' · ' + cluster.members.length;
+  list.innerHTML = '';
+  cluster.members.slice().sort((a, b) => a.spec.id.localeCompare(b.spec.id)).forEach(({ spec }) => {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = 'archive.html#' + spec.id;
+    link.textContent = spec.artifact;
+    const meta = document.createElement('span');
+    meta.textContent = spec.id + ' · ' + spec.location;
+    li.append(link, meta);
+    list.appendChild(li);
+  });
+  openedCluster = cluster;
+  panel.hidden = false;
+  placeClusterList(cluster);
+  const first = list.querySelector('a');
+  if (first) first.focus();
+}
+
+document.getElementById('clusterListClose').addEventListener('click', function() {
+  openedCluster = null;
+  document.getElementById('clusterList').hidden = true;
+});
+
+layoutMarkers();
+window.addEventListener('resize', layoutMarkers);
+requestAnimationFrame(layoutMarkers);
 
 // Move listener to front
 svg.appendChild(falloffRingEl);
@@ -1102,7 +1281,7 @@ svg.appendChild(listenerEl);
 
 // Specimen count
 document.getElementById('specimenCount').textContent =
-  plotted.length + ' specimens plotted · ' + SPECIMENS.filter(s => !s.coords).length + ' unlocated';
+  plotted.length + ' specimens plotted';
 
 /* ══════════════════════════════════════════════════════════════
    LISTENER STATE
@@ -1123,7 +1302,22 @@ function setListenerPos(x, y) {
   falloffRingEl.setAttribute('ry', rSvg);
 }
 
-setListenerPos(VW / 2, VH / 2);
+const startCluster = clusters
+  .filter(c => c.region === 'North America')
+  .sort((a, b) => b.members.length - a.members.length)[0] || clusters[0];
+setListenerPos(startCluster.x + 22, startCluster.y + 8);
+
+document.querySelectorAll('.region-shortcuts button').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const name = btn.dataset.region;
+    const target = clusters
+      .filter(c => c.members.some(m => m.spec.region === name))
+      .sort((a, b) => b.members.length - a.members.length)[0];
+    if (!target) return;
+    setListenerPos(target.x + 22, target.y + 8);
+    svg.focus();
+  });
+});
 
 /* ── SVG coordinate helper ──────────────────────────────────── */
 function svgPoint(e) {
@@ -1298,7 +1492,8 @@ function updateGains() {
     if (!sa) return;
 
     const d = geoDist(pos.lat, pos.lng, spec.coords[0], spec.coords[1]);
-    const targetGain = Math.max(0, 1 - d / FALLOFF) * masterGain;
+    const proximity = Math.max(0, 1 - d / FALLOFF);
+    const targetGain = proximity * masterGain;
 
     // Lazy load when entering range
     if (targetGain > 0 && !sa.buffer && !sa.loading) {
@@ -1310,22 +1505,25 @@ function updateGains() {
     }
     sa.currentGain = targetGain;
 
-    if (targetGain > 0.05) nowAudible.push({ spec, gain: targetGain });
+    if (proximity > 0.05) nowAudible.push({ spec, gain: proximity });
 
-    // Visual ring on dot
-    const dotInfo = dotEls[spec.id];
-    if (dotInfo) {
-      dotInfo.ring.classList.toggle('active', targetGain > 0.1);
-      if (targetGain > 0.1) {
-        const scale = 0.6 + targetGain * 0.8;
-        dotInfo.ring.setAttribute('r', 14 * scale);
-      }
-    }
+    const cluster = specCluster[spec.id];
+    if (cluster && proximity > 0.1) cluster._audible = true;
+  });
+  clusters.forEach(cluster => {
+    if (cluster.btn) cluster.btn.classList.toggle('is-audible', !!cluster._audible);
+    cluster._audible = false;
   });
 
   // Update audible strip
   nowAudible.sort((a, b) => b.gain - a.gain);
-  const shown = nowAudible.slice(0, 4);
+  const shown = nowAudible.slice(0, 6);
+  const audibleLabel = document.querySelector('.audible-label');
+  if (audibleLabel) {
+    audibleLabel.textContent = nowAudible.length > shown.length
+      ? 'Now audible · ' + nowAudible.length
+      : 'Now audible';
+  }
 
   audibleStrip.style.display = shown.length ? '' : 'none';
   Object.keys(audibleEls).forEach(id => { audibleEls[id].classList.remove('visible', 'loud'); });
@@ -1334,7 +1532,10 @@ function updateGains() {
     if (!audibleEls[spec.id]) {
       const div = document.createElement('div');
       div.className = 'audible-item';
-      div.textContent = spec.artifact + ' — ' + spec.location;
+      const link = document.createElement('a');
+      link.href = 'archive.html#' + spec.id;
+      link.textContent = spec.artifact + ' — ' + spec.location;
+      div.appendChild(link);
       audibleItems.appendChild(div);
       audibleEls[spec.id] = div;
     }
@@ -1379,10 +1580,7 @@ function endWalk() {
   stopAllSources();
 
   // Clear visual state
-  Object.values(dotEls).forEach(({ ring }) => {
-    ring.classList.remove('active');
-    ring.setAttribute('r', 14);
-  });
+  clusters.forEach(cluster => { if (cluster.btn) cluster.btn.classList.remove('is-audible'); });
   audibleStrip.style.display = 'none';
   Object.values(audibleEls).forEach(el => el.classList.remove('visible', 'loud'));
 
@@ -1411,5 +1609,6 @@ muteBtn.addEventListener('click', function() {
   }
 });
 </script>
+<script src="site.js"></script>
 </body>
 </html>
