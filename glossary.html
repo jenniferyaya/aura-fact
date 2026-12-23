@@ -507,16 +507,18 @@ body::after {
 }
 
 </style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- Nav -->
 <nav id="site-nav">
   <a href="index.html" class="nav-logo">Aurafact</a>
-  <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+  <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
     <span></span><span></span><span></span>
   </button>
-  <ul class="nav-links">
+  <ul class="nav-links" id="site-menu">
     <li><a href="archive.html">Archive</a></li>
     <li><a href="soundmap.html">Soundmap</a></li>
     <li><a href="fieldguide.html">Field Guide</a></li>
@@ -524,6 +526,7 @@ body::after {
   </ul>
 </nav>
 
+<main>
 <!-- ── PAGE HEADER ────────────────────────────────────────────── -->
 <header class="page-header">
   <div>
@@ -539,36 +542,20 @@ body::after {
 <!-- ── ALPHABET JUMP NAV ──────────────────────────────────────── -->
 <nav class="alpha-nav" aria-label="Jump to letter">
   <a href="#letter-A" class="alpha-btn has-entries">A</a>
-  <a href="#" class="alpha-btn empty">B</a>
-  <a href="#" class="alpha-btn empty">C</a>
   <a href="#letter-D" class="alpha-btn has-entries">D</a>
-  <a href="#" class="alpha-btn empty">E</a>
   <a href="#letter-F" class="alpha-btn has-entries">F</a>
-  <a href="#" class="alpha-btn empty">G</a>
   <a href="#letter-H" class="alpha-btn has-entries">H</a>
-  <a href="#" class="alpha-btn empty">I</a>
-  <a href="#" class="alpha-btn empty">J</a>
-  <a href="#" class="alpha-btn empty">K</a>
   <a href="#letter-L" class="alpha-btn has-entries">L</a>
   <a href="#letter-M" class="alpha-btn has-entries">M</a>
-  <a href="#" class="alpha-btn empty">N</a>
-  <a href="#" class="alpha-btn empty">O</a>
   <a href="#letter-P" class="alpha-btn has-entries">P</a>
-  <a href="#" class="alpha-btn empty">Q</a>
   <a href="#letter-R" class="alpha-btn has-entries">R</a>
   <a href="#letter-S" class="alpha-btn has-entries">S</a>
   <a href="#letter-T" class="alpha-btn has-entries">T</a>
-  <a href="#" class="alpha-btn empty">U</a>
-  <a href="#" class="alpha-btn empty">V</a>
-  <a href="#" class="alpha-btn empty">W</a>
-  <a href="#" class="alpha-btn empty">X</a>
-  <a href="#" class="alpha-btn empty">Y</a>
-  <a href="#" class="alpha-btn empty">Z</a>
 </nav>
 
 <!-- ── MAIN BODY ─────────────────────────────────────────────── -->
 <div class="glossary-body">
-  <main class="glossary-entries">
+  <div class="glossary-entries">
 
     <!-- ── A ── -->
     <section class="letter-group" id="letter-A">
@@ -798,98 +785,29 @@ body::after {
       </div>
     </section>
 
-  </main>
+  </div>
 </div>
+</main>
 
 <!-- ── FOOTER ─────────────────────────────────────────────────── -->
 <footer class="site-footer">
-
-  <div class="footer-nav">
-
-    <div class="footer-col">
-      <span class="footer-col-label">Navigate</span>
-      <ul>
-        <li><a href="archive.html">Archive Explorer</a></li>
-        <li><a href="fieldguide.html">Field Guide</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-col">
-      <span class="footer-col-label">About</span>
-      <ul>
-        <li><a href="fieldguide.html">Field Guide</a></li>
-        <li><a href="fieldguide.html#principles">Recording Standards</a></li>
-        <li><span class="footer-submit-label">Submit a Recording:</span><br><a href="mailto:jennifalanga@gmail.com" class="footer-email">jennifalanga@gmail.com</a><button class="footer-copy-btn" onclick="navigator.clipboard.writeText('jennifalanga@gmail.com')" title="Copy email">⊕</button></li>
-      </ul>
-    </div>
-
-    <div class="footer-col">
-      <span class="footer-col-label">Archive</span>
-      <ul>
-        <li><a href="archive.html">Chronological Index</a></li>
-      </ul>
-    </div>
-
+  <ul class="footer-links">
+    <li><a href="archive.html">Archive</a></li>
+    <li><a href="soundmap.html">Soundmap</a></li>
+    <li><a href="fieldguide.html">Field Guide</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+  <div class="footer-contact">
+    <span>Submit a recording</span>
+    <a class="footer-email" href="mailto:jennifalanga@gmail.com">jennifalanga@gmail.com</a>
+    <button type="button" class="footer-copy-btn" data-email="jennifalanga@gmail.com">Copy</button>
   </div>
-
   <div class="footer-bottom">
-    <p class="footer-copy">
-      © 2026 Aurafact — Environmental Sound Archive<br>
-      A project by Jenni Falanga &nbsp;·&nbsp; Preserving Acoustic Memory
-    </p>
-    <p class="footer-time" id="footerTime"></p>
+    <p class="footer-copy">© 2026 Aurafact — Environmental Sound Archive<br>A project by Jenni Falanga · Preserving Acoustic Memory</p>
+    <p class="footer-time" id="footerTime">UTC</p>
   </div>
-
 </footer>
 
-<script>
-/* ── MOBILE NAV TOGGLE ───────────────────────────────────────── */
-(function() {
-  var nav = document.getElementById('site-nav');
-  var btn = document.querySelector('.nav-toggle');
-  var links = document.querySelectorAll('.nav-links a');
-  if (!nav || !btn) return;
-
-  function open() {
-    nav.classList.add('nav-open');
-    document.body.classList.add('nav-menu-open');
-    btn.setAttribute('aria-label', 'Close menu');
-    btn.setAttribute('aria-expanded', 'true');
-  }
-  function close() {
-    nav.classList.remove('nav-open');
-    document.body.classList.remove('nav-menu-open');
-    btn.setAttribute('aria-label', 'Open menu');
-    btn.setAttribute('aria-expanded', 'false');
-  }
-
-  btn.addEventListener('click', function() {
-    if (nav.classList.contains('nav-open')) close(); else open();
-  });
-  links.forEach(function(a) { a.addEventListener('click', close); });
-})();
-
-/* ── FOOTER CLOCK ────────────────────────────────────────────── */
-(function() {
-  const el = document.getElementById('footerTime');
-  if (!el) return;
-
-  function pad(n) { return String(n).padStart(2, '0'); }
-
-  function tick() {
-    const now = new Date();
-    const utcH = pad(now.getUTCHours());
-    const utcM = pad(now.getUTCMinutes());
-    const utcS = pad(now.getUTCSeconds());
-    const locH = pad(now.getHours());
-    const locM = pad(now.getMinutes());
-    el.textContent = `UTC ${utcH}:${utcM}:${utcS}  ·  Local ${locH}:${locM}`;
-  }
-
-  tick();
-  setInterval(tick, 1000);
-})();
-</script>
-
+<script src="site.js"></script>
 </body>
 </html>

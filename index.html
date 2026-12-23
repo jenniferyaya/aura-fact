@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aurafact</title>
+<title>Aurafact — Environmental Sound Archive</title>
+<meta name="description" content="Aurafact is an archive of environmental field recordings. Listen to specimens from Ottawa, Marseille, Stockholm and Kinshasa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
@@ -11,7 +12,6 @@
 <!-- p5.js — wave simulation -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js"></script>
 <!-- GSAP — page transitions -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
 <style>
 
@@ -647,7 +647,7 @@ tr.is-playing .sound-indicator span {
   .nav-links a.active { border-bottom: none; padding-bottom: 18px; }
   body.nav-menu-open { overflow: hidden; }
   #header-text  { left: 20px; bottom: 28px; }
-  #header-hint { display: none; }
+  #header-hint { left: 20px; right: 20px; text-align: left; }
   .header-title { font-size: clamp(18px, 6vw, 28px); }
   .page-content { margin-top: 100svh; }
   .archive-section { padding: 48px 20px 56px; }
@@ -779,7 +779,110 @@ tr.is-playing .sound-indicator span {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+
+#header-text {
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  pointer-events: none;
+}
+#header-text { opacity: 1; animation: none; }
+#header-hint { position: static; text-align: right; opacity: 1; animation: none; }
+#header-hint .hint-touch { display: none; }
+#header-hint .hint-desktop { display: block; }
+.header-lead {
+  font-family: "Libre Baskerville", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--header-title);
+  margin-top: 14px;
+  max-width: 26em;
+  line-height: 1.45;
+}
+.header-archive {
+  display: inline-block;
+  margin-top: 16px;
+  pointer-events: auto;
+  font-family: "DM Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--text-accent);
+  padding-bottom: 2px;
+}
+#header-hint { pointer-events: none; }
+.hint-touch { display: none; }
+#header-hint.hint-gone { opacity: 1; pointer-events: none; }
+#header-hint.hint-gone .hint-line { visibility: hidden; height: 0; overflow: hidden; }
+#hero-mute {
+  pointer-events: auto;
+  margin-top: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--text-primary);
+  color: var(--text-primary);
+  font-family: "DM Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#hero-mute[aria-pressed="true"] { border-color: var(--text-accent); color: var(--text-accent); }
+#archiveTable { font-size: 12px; }
+#archiveTable tbody tr:focus-within { outline: 2px solid var(--text-accent); outline-offset: -2px; }
+.specimen-link {
+  color: inherit;
+  text-decoration: none;
+  font-family: "Libre Baskerville", serif;
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.specimen-link:hover { color: var(--text-accent); }
+.row-play {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #2a2a2a;
+  background: transparent;
+  color: #1c1c1c;
+  font-family: "DM Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.row-play.is-playing { border-color: var(--text-accent); color: var(--text-accent); }
+@media (max-width: 767px) {
+  #header-text { left: 20px; right: 20px; bottom: 28px; flex-direction: column; align-items: flex-start; gap: 18px; }
+  #header-hint { text-align: left; display: block; }
+  #header-hint .hint-desktop { display: none; }
+  #header-hint .hint-touch { display: block; }
+  #archiveTable thead { display: none; }
+  #archiveTable,
+  #archiveTable tbody,
+  #archiveTable tr,
+  #archiveTable td {
+    display: block;
+    width: auto;
+    white-space: normal;
+  }
+  #archiveTable tr { padding: 8px 0 16px; }
+  #archiveTable .td-place { font-size: 12px; }
+}
+
 </style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -790,10 +893,10 @@ tr.is-playing .sound-indicator span {
 <!-- Nav -->
 <nav id="site-nav">
   <a href="index.html" class="nav-logo">Aurafact</a>
-  <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+  <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
     <span></span><span></span><span></span>
   </button>
-  <ul class="nav-links">
+  <ul class="nav-links" id="site-menu">
     <li><a href="archive.html">Archive</a></li>
     <li><a href="soundmap.html">Soundmap</a></li>
     <li><a href="fieldguide.html">Field Guide</a></li>
@@ -802,14 +905,20 @@ tr.is-playing .sound-indicator span {
 </nav>
 
 <!-- Header text overlay -->
-<div id="header-hint">
-  <span>Click to activate</span>
-</div>
+<main>
 <div id="header-text">
-  <h2 class="header-title">Archiving the Acoustic Memory of Place</h2>
-  <p class="header-sub">24 artifacts &nbsp;·&nbsp; 06 regions &nbsp;·&nbsp; Since 2014</p>
+  <div class="header-copy">
+    <h1 class="header-title">Archiving the Acoustic Memory of Place</h1>
+    <p class="header-sub" id="countLine">24 artifacts · 03 regions · Since 2014</p>
+    <p class="header-lead">These are field recordings you can listen to.</p>
+    <a class="header-archive" href="archive.html">Archive</a>
+  </div>
+  <div id="header-hint">
+    <p class="hint-line"><span class="hint-desktop">Click to send a pulse. Sound follows.</span><span class="hint-touch">Touch to send a pulse. Sound follows.</span></p>
+    <button type="button" id="hero-mute" aria-pressed="false">Mute</button>
+  </div>
 </div>
-<main class="page-content">
+<div class="page-content">
 
 <!-- ── Archive: full width ──────────────────────────────── -->
 <section class="archive-section">
@@ -817,72 +926,20 @@ tr.is-playing .sound-indicator span {
 
     <h2 class="page-h2">Acoustic Preservation</h2>
     <p>Every environment possesses a sonic fingerprint: a fluid composition of biological, geological, and anthropogenic rhythms. While landscapes are routinely mapped and photographed with clinical precision, their acoustic identities often remain ephemeral.</p>
-    <p class="space-after"><i>Aurafact</i> approaches environmental recordings as archival specimens. We treat each capture as a vital snapshot in a site’s sonic evolution, transforming fleeting sound into a permanent, searchable record for scientific research, cultural memory, and deep reflection.
+    <p class="space-after"><i>Aurafact</i> approaches environmental recordings as archival specimens. We treat each capture as a vital snapshot in a site’s sonic evolution, transforming fleeting sound into a permanent, searchable record for scientific research, cultural memory, and deep reflection.</p>
     <h2 class="space-after-1-2 page-h2">Archive / Recent Additions</h2>
 
     <table class="archive-table" id="archiveTable">
       <thead>
         <tr>
-          <th></th>
           <th>Specimen ID</th>
           <th>Artifact</th>
           <th>Location</th>
           <th>Source Type</th>
-          <th>Subtype</th>
-          <th>Frequency Profile</th>
+          <th><span class="visually-hidden">Play</span></th>
         </tr>
       </thead>
-      <tbody>
-        <tr data-sound="industrial" data-audio="audio/AF-0011-soccer-psg-lyon-2023.mp3">
-          <td class="sound-cell"><div class="sound-indicator"><span></span><span></span><span></span><span></span></div></td>
-          <td>AF-0011</td>
-          <td>Lyon vs PSG Match</td>
-          <td>Lyon, FR</td>
-          <td>Anthropophony</td>
-          <td>Crowd Assembly</td>
-          <td>120 Hz – 5 kHz · layered crowd vocalisation</td>
-        </tr>
-
-        <tr data-sound="life" data-audio="audio/AF-0007-market-kinshasa-2021.mp3">
-          <td class="sound-cell"><div class="sound-indicator"><span></span><span></span><span></span><span></span></div></td>
-          <td>AF-0007</td>
-          <td>Marché Street Corridor</td>
-          <td>Kinshasa, DRC</td>
-          <td>Anthropophony</td>
-          <td>Market Activity</td>
-          <td>150 Hz – 6 kHz · dense speech and street movement</td>
-        </tr>
-
-        <tr data-sound="nature" data-audio="audio/AF-0006-birdsong-donaldst-ottawa-2023.mp3">
-          <td class="sound-cell"><div class="sound-indicator"><span></span><span></span><span></span><span></span></div></td>
-          <td>AF-0006</td>
-          <td>Spring Canopy Chorus</td>
-          <td>Ottawa, CA</td>
-          <td>Biophony</td>
-          <td>Avian Chorus</td>
-          <td>300 Hz – 14 kHz · intermittent birdsong activity</td>
-        </tr>
-
-        <tr data-sound="machines" data-audio="audio/AF-0004-evening-motorcycle-marseille-2023.mp3">
-          <td class="sound-cell"><div class="sound-indicator"><span></span><span></span><span></span><span></span></div></td>
-          <td>AF-0004</td>
-          <td>Evening Motorcycle Passage</td>
-          <td>Marseille, FR</td>
-          <td>Anthropophony</td>
-          <td>Traffic Passage</td>
-          <td>80 Hz – 3.5 kHz · low-frequency engine resonance</td>
-        </tr>
-
-        <tr data-sound="shoreline" data-audio="audio/AF-0015-windocean-marseille-2025.mp3">
-          <td class="sound-cell"><div class="sound-indicator"><span></span><span></span><span></span><span></span></div></td>
-          <td>AF-0015</td>
-          <td>Shoreline (Rock Edge)</td>
-          <td>Marseille, FR</td>
-          <td>Geophony</td>
-          <td>Coastal Field</td>
-          <td>60 Hz – 9 kHz · wind shear & wave impact</td>
-        </tr>
-      </tbody>
+      <tbody></tbody>
     </table>
 
     <a href="archive.html" class="archive-cta">Browse full archive →</a>
@@ -925,11 +982,11 @@ tr.is-playing .sound-indicator span {
 
       <div class="study-large">
         <div class="study-img-frame">
-          <img src="img/aurafact-acoustic-study-01.png" alt="Longitudinal Pressure Field"
+          <img src="img/study-01.webp" loading="lazy" alt=""
                onerror="this.style.display='none'">
         </div>
         <div class="study-meta">
-          <span class="study-meta-id">img / study-01</span>
+          <span class="study-meta-id">study-01</span>
           <span class="study-meta-title">Longitudinal Pressure Field</span>
           <span class="study-meta-sub">Simulation Model</span>
         </div>
@@ -937,11 +994,11 @@ tr.is-playing .sound-indicator span {
 
       <div class="study-large">
         <div class="study-img-frame">
-          <img src="img/aurafact-acoustic-study-02.png" alt="Wave Interference"
+          <img src="img/study-02.webp" loading="lazy" alt=""
                onerror="this.style.display='none'">
         </div>
         <div class="study-meta">
-          <span class="study-meta-id">img / study-02</span>
+          <span class="study-meta-id">study-02</span>
           <span class="study-meta-title">Wave Interference Lattice</span>
           <span class="study-meta-sub">Analog Propagation Study</span>
         </div>
@@ -954,7 +1011,7 @@ tr.is-playing .sound-indicator span {
 
       <div class="study-thumb">
         <div class="study-img-frame">
-          <img src="img/aurafact-acoustic-study-03.png" alt="Surface Resonance"
+          <img src="img/study-03.webp" loading="lazy" alt=""
                onerror="this.style.display='none'">
         </div>
         <div class="study-meta">
@@ -966,7 +1023,7 @@ tr.is-playing .sound-indicator span {
 
       <div class="study-thumb">
         <div class="study-img-frame">
-          <img src="img/aurafact-acoustic-study-04.png" alt="Pressure Mapping"
+          <img src="img/study-04.webp" loading="lazy" alt=""
                onerror="this.style.display='none'">
         </div>
         <div class="study-meta">
@@ -978,7 +1035,7 @@ tr.is-playing .sound-indicator span {
 
       <div class="study-thumb">
         <div class="study-img-frame">
-          <img src="img/aurafact-acoustic-study-05.png" alt="Frequency Decay"
+          <img src="img/study-05.webp" loading="lazy" alt=""
                onerror="this.style.display='none'">
         </div>
         <div class="study-meta">
@@ -990,7 +1047,7 @@ tr.is-playing .sound-indicator span {
 
       <div class="study-thumb">
         <div class="study-img-frame">
-          <img src="img/aurafact-acoustic-study-06.png" alt="Resonant Chamber"
+          <img src="img/study-06.webp" loading="lazy" alt=""
                onerror="this.style.display='none'">
         </div>
         <div class="study-meta">
@@ -1005,46 +1062,25 @@ tr.is-playing .sound-indicator span {
 
 </section>
 
+</div>
 </main>
 
 <footer class="site-footer">
-
-  <div class="footer-nav">
-
-    <div class="footer-col">
-      <span class="footer-col-label">Navigate</span>
-      <ul>
-        <li><a href="archive.html">Archive Explorer</a></li>
-        <li><a href="fieldguide.html">Field Guide</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-col">
-      <span class="footer-col-label">About</span>
-      <ul>
-        <li><a href="fieldguide.html">Field Guide</a></li>
-        <li><a href="fieldguide.html#principles">Recording Standards</a></li>
-        <li><span class="footer-submit-label">Submit a Recording:</span><br><a href="mailto:jennifalanga@gmail.com" class="footer-email">jennifalanga@gmail.com</a><button class="footer-copy-btn" onclick="navigator.clipboard.writeText('jennifalanga@gmail.com')" title="Copy email">⊕</button></li>
-      </ul>
-    </div>
-
-    <div class="footer-col">
-      <span class="footer-col-label">Archive</span>
-      <ul>
-        <li><a href="archive.html">Chronological Index</a></li>
-      </ul>
-    </div>
-
+  <ul class="footer-links">
+    <li><a href="archive.html">Archive</a></li>
+    <li><a href="soundmap.html">Soundmap</a></li>
+    <li><a href="fieldguide.html">Field Guide</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+  <div class="footer-contact">
+    <span>Submit a recording</span>
+    <a class="footer-email" href="mailto:jennifalanga@gmail.com">jennifalanga@gmail.com</a>
+    <button type="button" class="footer-copy-btn" data-email="jennifalanga@gmail.com">Copy</button>
   </div>
-
   <div class="footer-bottom">
-    <p class="footer-copy">
-      © 2026 Aurafact — Environmental Sound Archive<br>
-      A project by Jenni Falanga &nbsp;·&nbsp; Preserving Acoustic Memory
-    </p>
-    <p class="footer-time" id="footerTime"></p>
+    <p class="footer-copy">© 2026 Aurafact — Environmental Sound Archive<br>A project by Jenni Falanga · Preserving Acoustic Memory</p>
+    <p class="footer-time" id="footerTime">UTC</p>
   </div>
-
 </footer>
 
 
@@ -1104,6 +1140,9 @@ const SIM = {
 
 
 const sketch = p => {
+  window._reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window._heroMuted = false;
+  window._pulseBudget = 0;
 
   const CLICK_SOUNDS = [
     'audio/AF-0011-soccer-psg-lyon-2023.mp3',
@@ -1141,11 +1180,13 @@ const sketch = p => {
   p.setup = () => {
     const cnv = p.createCanvas(p.windowWidth, p.windowHeight);
     cnv.parent('p5-container');
+    cnv.elt.setAttribute('role', 'img');
+    cnv.elt.setAttribute('aria-label', 'Wave field. Click or touch to send a pulse.');
     p.frameRate(60);
     p.noFill();
     srcX = p.width  * 0.5;
     srcY = p.height * 0.5;
-    emit();
+    if (!window._reduceMotion) emit();
   };
 
   p.windowResized = () => {
@@ -1199,7 +1240,11 @@ const sketch = p => {
     liveAmplitude  += (targetAmplitude  - liveAmplitude)  * k;
     livePulseEvery += (targetPulseEvery - livePulseEvery) * k;
 
-    if (fc % Math.round(livePulseEvery) === 0) emit();
+    if (!window._reduceMotion && fc % Math.round(livePulseEvery) === 0) emit();
+    if (window._reduceMotion) {
+      if (window._pulseBudget > 0) window._pulseBudget -= 1;
+      else if (fc > 1) p.noLoop();
+    }
 
     p.background(p.color(COLS.BG));
 
@@ -1276,21 +1321,31 @@ const sketch = p => {
   };
 
   // ── Click: move source, fire pulse ────────────────────────
-  p.mousePressed = () => {
+  p.mousePressed = (ev) => {
     if (!window._interactive) return;
+    const target = ev && ev.target;
+    if (target && target.closest && target.closest('a, button, input, select, label, nav, footer')) return;
+    if (window._ignorePulse) { window._ignorePulse = false; return; }
     srcX = p.mouseX;
     srcY = p.mouseY;
     emit();
-
-    if (_clickAudio) {
-      _clickAudio.pause();
-      _clickAudio.currentTime = 0;
+    if (window._reduceMotion) {
+      window._pulseBudget = 90;
+      p.loop();
     }
-    const audioEl = new Audio(CLICK_SOUNDS[Math.floor(Math.random() * CLICK_SOUNDS.length)]);
-    audioEl.volume = 0.75;
-    audioEl.playbackRate = 0.5 + (p.mouseX / p.width) * 1.5;
-    audioEl.play().catch(() => {});
-    _clickAudio = audioEl;
+
+    if (!window._heroMuted) {
+      if (_clickAudio) {
+        _clickAudio.pause();
+        _clickAudio.currentTime = 0;
+      }
+      const audioEl = new Audio(CLICK_SOUNDS[Math.floor(Math.random() * CLICK_SOUNDS.length)]);
+      audioEl.volume = 0.75;
+      audioEl.playbackRate = 0.5 + (p.mouseX / p.width) * 1.5;
+      audioEl.play().catch(() => {});
+      _clickAudio = audioEl;
+      window._clickAudio = audioEl;
+    }
 
     if (!_hintDismissed) {
       document.getElementById('header-hint')?.classList.add('hint-gone');
@@ -1322,269 +1377,76 @@ window.addEventListener('load', () => {
 
 
 
-<script>
-/* ── SOUND PREVIEW — Web Audio API ────────────────────────────
-   Synthesises a 3-second textural preview for each soundscape
-   type using oscillators + noise shaped to the frequency
-   profile of each specimen.                                  */
-
-const SOUND_PROFILES = {
-  urban: {
-    // Low-mid rumble: two detuned saws + filtered noise
-    build(ctx) {
-      const out = ctx.createGain();
-      out.gain.setValueAtTime(0, ctx.currentTime);
-      out.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.4);
-      out.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 2.4);
-      out.gain.linearRampToValueAtTime(0, ctx.currentTime + 3.0);
-
-      [110, 113, 220].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const g   = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.value = freq;
-        g.gain.value = i === 2 ? 0.06 : 0.12;
-        osc.connect(g); g.connect(out);
-        osc.start(); osc.stop(ctx.currentTime + 3.1);
-      });
-
-      // Band-pass noise for city texture
-      const buf  = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const ns  = ctx.createBufferSource();
-      const bp  = ctx.createBiquadFilter();
-      bp.type = 'bandpass'; bp.frequency.value = 800; bp.Q.value = 0.6;
-      ns.buffer = buf;
-      ns.connect(bp); bp.connect(out);
-      ns.start(); ns.stop(ctx.currentTime + 3.1);
-
-      out.connect(ctx.destination);
-      return out;
-    }
-  },
-  coastal: {
-    // Broadband crash: filtered white noise with slow LFO swell
-    build(ctx) {
-      const out = ctx.createGain();
-      out.gain.setValueAtTime(0, ctx.currentTime);
-      out.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 0.8);
-      out.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 2.0);
-      out.gain.linearRampToValueAtTime(0, ctx.currentTime + 3.0);
-
-      const buf  = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const ns  = ctx.createBufferSource();
-      const lp  = ctx.createBiquadFilter();
-      lp.type = 'lowpass'; lp.frequency.value = 3000;
-      const lfo = ctx.createOscillator();
-      const lfg = ctx.createGain();
-      lfo.frequency.value = 0.3; lfg.gain.value = 1200;
-      lfo.connect(lfg); lfg.connect(lp.frequency);
-      ns.buffer = buf;
-      ns.connect(lp); lp.connect(out); out.connect(ctx.destination);
-      lfo.start(); ns.start(); lfo.stop(ctx.currentTime + 3.1); ns.stop(ctx.currentTime + 3.1);
-      return out;
-    }
-  },
-  forest: {
-    // Layered birdsong: sparse high sine chirps over soft noise bed
-    build(ctx) {
-      const out = ctx.createGain();
-      out.gain.setValueAtTime(0, ctx.currentTime);
-      out.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.5);
-      out.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 2.5);
-      out.gain.linearRampToValueAtTime(0, ctx.currentTime + 3.0);
-
-      // Soft noise bed
-      const buf  = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const ns = ctx.createBufferSource();
-      const hp = ctx.createBiquadFilter();
-      hp.type = 'highpass'; hp.frequency.value = 1200;
-      const ng = ctx.createGain(); ng.gain.value = 0.08;
-      ns.buffer = buf; ns.connect(hp); hp.connect(ng); ng.connect(out);
-      ns.start(); ns.stop(ctx.currentTime + 3.1);
-
-      // Chirps
-      [[0.2, 3200], [0.6, 4800], [1.1, 3600], [1.8, 5200], [2.4, 4100]].forEach(([t, f]) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.frequency.value = f; o.type = 'sine';
-        g.gain.setValueAtTime(0, ctx.currentTime + t);
-        g.gain.linearRampToValueAtTime(0.09, ctx.currentTime + t + 0.03);
-        g.gain.linearRampToValueAtTime(0, ctx.currentTime + t + 0.12);
-        o.connect(g); g.connect(out);
-        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.15);
-      });
-
-      out.connect(ctx.destination);
-      return out;
-    }
-  },
-  industrial: {
-    // Sustained drone: low fundamentals + heavy harmonic stack
-    build(ctx) {
-      const out = ctx.createGain();
-      out.gain.setValueAtTime(0, ctx.currentTime);
-      out.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.6);
-      out.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 2.4);
-      out.gain.linearRampToValueAtTime(0, ctx.currentTime + 3.0);
-
-      [60, 120, 180, 240].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const g   = ctx.createGain();
-        osc.type = i % 2 === 0 ? 'square' : 'sawtooth';
-        osc.frequency.value = freq;
-        g.gain.value = 0.12 / (i + 1);
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass'; lp.frequency.value = 900;
-        osc.connect(g); g.connect(lp); lp.connect(out);
-        osc.start(); osc.stop(ctx.currentTime + 3.1);
-      });
-
-      out.connect(ctx.destination);
-      return out;
-    }
-  },
-  desert: {
-    // Sparse highs: wind shimmer + distant transients
-    build(ctx) {
-      const out = ctx.createGain();
-      out.gain.setValueAtTime(0, ctx.currentTime);
-      out.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 1.0);
-      out.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 2.2);
-      out.gain.linearRampToValueAtTime(0, ctx.currentTime + 3.0);
-
-      // Wind shimmer
-      const buf  = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const ns  = ctx.createBufferSource();
-      const bp  = ctx.createBiquadFilter();
-      bp.type = 'bandpass'; bp.frequency.value = 5000; bp.Q.value = 1.2;
-      const ng = ctx.createGain(); ng.gain.value = 0.15;
-      ns.buffer = buf; ns.connect(bp); bp.connect(ng); ng.connect(out);
-      ns.start(); ns.stop(ctx.currentTime + 3.1);
-
-      // Sparse high transients
-      [[0.4, 6000], [1.2, 8000], [2.1, 7200]].forEach(([t, f]) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.frequency.value = f; o.type = 'sine';
-        g.gain.setValueAtTime(0, ctx.currentTime + t);
-        g.gain.linearRampToValueAtTime(0.06, ctx.currentTime + t + 0.01);
-        g.gain.linearRampToValueAtTime(0, ctx.currentTime + t + 0.08);
-        o.connect(g); g.connect(out);
-        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.1);
-      });
-
-      out.connect(ctx.destination);
-      return out;
-    }
-  }
-};
-
-(function initSoundPreviews() {
-  let activeTimer = null;
-  let activeRow   = null;
-  let activeAudio = null;
-
-  function stopCurrent() {
-    if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
-    if (activeRow)   { activeRow.classList.remove('is-playing'); activeRow = null; }
-    if (activeAudio) {
-      activeAudio.pause();
-      activeAudio.currentTime = 0;
-      activeAudio = null;
-    }
-  }
-
-  document.querySelectorAll('#archiveTable tbody tr').forEach(row => {
-    let hoverTimer = null;
-
-    row.addEventListener('mouseenter', () => {
-      hoverTimer = setTimeout(() => {
-        stopCurrent();
-
-        const audioSrc = row.dataset.audio;
-
-        if (audioSrc) {
-          // Real audio file — play 3-second preview
-          const audio = new Audio(audioSrc);
-          audio.volume = 0.85;
-          audio.currentTime = 0;
-          audio.play().catch(err => console.warn('Audio play blocked:', err));
-          activeAudio = audio;
-        }
-        // No file: silence — bar animation still shows
-
-        row.classList.add('is-playing');
-        activeRow = row;
-        activeTimer = setTimeout(stopCurrent, 3000);
-
-      }, 120);
-    });
-
-    row.addEventListener('mouseleave', () => {
-      clearTimeout(hoverTimer);
-      if (activeRow === row) stopCurrent();
-    });
-  });
-})();
-</script>
-
+<script src="specimens.js"></script>
 
 <script>
-/* ── MOBILE NAV TOGGLE ───────────────────────────────────────── */
-(function() {
-  var nav = document.getElementById('site-nav');
-  var btn = document.querySelector('.nav-toggle');
-  var links = document.querySelectorAll('.nav-links a');
-  if (!nav || !btn) return;
-
-  function open() {
-    nav.classList.add('nav-open');
-    document.body.classList.add('nav-menu-open');
-    btn.setAttribute('aria-label', 'Close menu');
-    btn.setAttribute('aria-expanded', 'true');
-  }
-  function close() {
-    nav.classList.remove('nav-open');
-    document.body.classList.remove('nav-menu-open');
-    btn.setAttribute('aria-label', 'Open menu');
-    btn.setAttribute('aria-expanded', 'false');
+(function () {
+  var line = document.getElementById('countLine');
+  if (line && typeof SPECIMENS !== 'undefined') {
+    var regions = new Set(SPECIMENS.map(function (s) { return s.region; }));
+    var year = SPECIMENS.reduce(function (min, s) { return Math.min(min, parseInt(s.date, 10)); }, 9999);
+    line.textContent = String(SPECIMENS.length).padStart(2, '0') + ' artifacts · ' + String(regions.size).padStart(2, '0') + ' regions · Since ' + year;
   }
 
-  btn.addEventListener('click', function() {
-    if (nav.classList.contains('nav-open')) close(); else open();
-  });
-  links.forEach(function(a) { a.addEventListener('click', close); });
-})();
-
-/* ── SYSTEM CLOCK ────────────────────────────────────────────── */
-(function() {
-  const el = document.getElementById('footerTime');
-  if (!el) return;
-
-  function pad(n) { return String(n).padStart(2, '0'); }
-
-  function tick() {
-    const now = new Date();
-    const utcH = pad(now.getUTCHours());
-    const utcM = pad(now.getUTCMinutes());
-    const utcS = pad(now.getUTCSeconds());
-    const locH = pad(now.getHours());
-    const locM = pad(now.getMinutes());
-    el.textContent = `UTC ${utcH}:${utcM}:${utcS}  ·  Local ${locH}:${locM}`;
+  var tbody = document.querySelector('#archiveTable tbody');
+  var preview = null;
+  function stopPreview() {
+    if (preview) { preview.pause(); preview = null; }
+    document.querySelectorAll('.row-play').forEach(function (b) {
+      b.classList.remove('is-playing');
+      b.textContent = 'Play';
+    });
+  }
+  if (tbody && typeof SPECIMENS !== 'undefined') {
+    var latest = SPECIMENS.slice().sort(function (a, b) {
+      return b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+    }).slice(0, 5);
+    latest.forEach(function (s) {
+      var tr = document.createElement('tr');
+      var href = 'archive.html#' + s.id;
+      tr.innerHTML =
+        '<td class="td-id">' + s.id + '</td>' +
+        '<td class="td-title"><a class="specimen-link" href="' + href + '">' + s.artifact + '</a></td>' +
+        '<td class="td-place">' + s.location + '</td>' +
+        '<td class="td-source">' + s.source + '</td>' +
+        '<td><button type="button" class="row-play">Play</button></td>';
+      var play = tr.querySelector('.row-play');
+      play.setAttribute('aria-label', 'Play ' + s.artifact);
+      play.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (play.classList.contains('is-playing')) { stopPreview(); return; }
+        stopPreview();
+        preview = new Audio(s.audio);
+        preview.volume = 0.85;
+        preview.play().catch(function () {});
+        play.classList.add('is-playing');
+        play.textContent = 'Stop';
+        preview.addEventListener('ended', stopPreview);
+      });
+      tr.addEventListener('click', function (e) {
+        if (e.target.closest('button')) return;
+        if (e.target.closest('a')) return;
+        window.location.href = href;
+      });
+      tbody.appendChild(tr);
+    });
   }
 
-  tick();
-  setInterval(tick, 1000);
+  var mute = document.getElementById('hero-mute');
+  if (mute) {
+    mute.addEventListener('click', function (e) {
+      e.stopPropagation();
+      window._heroMuted = !window._heroMuted;
+      mute.setAttribute('aria-pressed', window._heroMuted ? 'true' : 'false');
+      mute.textContent = window._heroMuted ? 'Unmute' : 'Mute';
+      if (window._heroMuted && window._clickAudio) window._clickAudio.pause();
+    });
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('a, button, input, select, label')) window._ignorePulse = true;
+  }, true);
 })();
 </script>
-
+<script src="site.js"></script>
 </body>
 </html>
