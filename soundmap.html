@@ -265,16 +265,17 @@ body::after {
 /* ── AUDIBLE STRIP ──────────────────────────────────────────── */
 .audible-strip {
   position: absolute;
-  top: 64px;
-  right: 16px;
-  bottom: auto;
+  top: auto;
+  right: auto;
+  bottom: 20px;
+  left: 240px;
   z-index: 10;
-  text-align: right;
+  text-align: left;
   pointer-events: none;
-  max-width: min(360px, 42%);
+  width: min(560px, calc(100% - 460px));
   background: rgba(12,12,12,0.9);
   border: 1px solid rgba(237,236,234,0.35);
-  padding: 10px 12px;
+  padding: 10px 14px;
 }
 
 .audible-label {
@@ -289,21 +290,22 @@ body::after {
 .audible-items {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  align-items: flex-end;
+  gap: 8px;
+  align-items: stretch;
 }
 
 .audible-item {
   font-family: 'DM Mono', monospace;
   font-size: 9px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 260px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
   opacity: 0;
   transition: opacity 0.4s ease;
+  line-height: 1.45;
 }
 .audible-item.visible { opacity: 1; }
 .audible-item.loud { color: var(--text-primary); }
@@ -406,15 +408,20 @@ body::after {
 /* ── WALK OVERLAY (pre-start) ───────────────────────────────── */
 .walk-overlay {
   position: absolute;
-  inset: 0;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, calc(100% - 32px));
+  padding: 28px 22px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(10,10,10,0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(12,12,12,0.92);
+  border: 1px solid rgba(237,236,234,0.4);
   z-index: 20;
-  gap: 16px;
+  gap: 14px;
   transition: opacity 0.4s ease;
 }
 .walk-overlay.hidden { opacity: 0; pointer-events: none; }
@@ -623,10 +630,42 @@ body::after {
   color: #EDECEA; background: rgba(12,12,12,0.88); border: 1px solid #EDECEA;
   min-height: 44px; padding: 0 12px; cursor: pointer;
 }
+.cluster-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.cluster-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #EDECEA;
+  background: #EDECEA;
+  color: #0C0C0C;
+  font-family: "DM Mono", monospace;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(12,12,12,0.55);
+}
+.cluster-marker.is-audible {
+  box-shadow: 0 0 0 7px rgba(237,236,234,0.22);
+}
+.cluster-marker:focus-visible {
+  outline: 2px solid #AD472F;
+  outline-offset: 3px;
+}
 .cluster-list {
-  position: absolute; top: 68px; left: 12px; z-index: 30;
+  position: absolute; top: 72px; left: 12px; z-index: 30;
   width: min(300px, calc(100% - 24px));
-  max-height: calc(100% - 150px); overflow: hidden;
+  max-height: calc(100% - 24px); overflow: hidden;
   background: rgba(12,12,12,0.96); border: 1px solid #EDECEA;
   color: #EDECEA; padding: 14px 16px 16px;
   display: flex; flex-direction: column;
@@ -639,12 +678,37 @@ body::after {
 .cluster-list li span { display: block; font-family: "DM Mono", monospace; font-size: 12px; margin-top: 2px; }
 .cluster-dot { fill: #EDECEA; cursor: pointer; }
 .cluster-count { font-family: "DM Mono", monospace; font-size: 11px; fill: #0C0C0C; pointer-events: none; }
-.audible-item a { color: #EDECEA; pointer-events: auto; text-decoration: none; font-size: 12px; }
-.audible-strip { pointer-events: none; }
+.audible-item a {
+  color: #EDECEA;
+  pointer-events: auto;
+  text-decoration: none;
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.45;
+}
+.audible-strip { pointer-events: none; text-align: left; }
 @media (max-width: 800px) {
   .page-header-note { text-align: left; }
-  .map-region { height: calc(100dvh - var(--nav-h) - 230px); max-height: none; }
-  .audible-strip { left: 12px; right: 12px; top: 68px; bottom: auto; text-align: left; max-width: none; }
+  .map-region { height: calc(100dvh - var(--nav-h) - 210px); max-height: none; }
+  .walk-overlay {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    transform: none;
+    width: calc(100% - 24px);
+    padding: 16px 14px 14px;
+  }
+  .audible-strip {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 68px;
+    width: auto;
+    text-align: left;
+    max-width: none;
+    max-height: 30%;
+    overflow: auto;
+  }
   .map-controls { left: 12px; bottom: 12px; }
 }
 
@@ -723,6 +787,7 @@ body::after {
               tabindex="0" role="button" aria-label="Listener position — drag or use arrow keys"/>
 
     </svg>
+    <div class="cluster-markers" id="clusterMarkers"></div>
 
     <!-- Keyboard hint -->
     <div class="key-hint">Arrow keys to move</div>
@@ -900,6 +965,8 @@ const tooltip = document.getElementById('tooltip');
     const t = document.createElementNS(ns, 'text');
     t.setAttribute('x', pos.x);
     t.setAttribute('y', pos.y - 22);
+    t.dataset.ax = pos.x;
+    t.dataset.ay = pos.y;
     t.setAttribute('text-anchor', 'middle');
     t.setAttribute('class', 'region-label');
     t.textContent = name.toUpperCase();
@@ -944,8 +1011,168 @@ const clusters = Object.values(grouped).map((members, idx) => {
     label: places.join(' · ')
   };
 });
-const clusterEls = {};
 const specCluster = {};
+
+const markerLayer = document.getElementById('clusterMarkers');
+let openedCluster = null;
+
+clusters.forEach(cluster => {
+  const count = cluster.members.length;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cluster-marker';
+  btn.textContent = String(count);
+  btn.setAttribute('aria-label', cluster.label + ', ' + count + (count === 1 ? ' recording' : ' recordings'));
+  cluster.btn = btn;
+  cluster.members.forEach(m => { specCluster[m.spec.id] = cluster; });
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    setListenerPos(cluster.x + 18, cluster.y + 8);
+    openCluster(cluster);
+  });
+  btn.addEventListener('mouseenter', function(e) {
+    document.getElementById('tt-id').textContent = count + (count === 1 ? ' recording' : ' recordings');
+    document.getElementById('tt-name').textContent = cluster.label;
+    document.getElementById('tt-loc').textContent = cluster.region;
+    document.getElementById('tt-noaudio').textContent = 'Open the list';
+    tooltip.classList.add('visible');
+    moveTooltip(e);
+  });
+  btn.addEventListener('mousemove', function(e) { moveTooltip(e); });
+  btn.addEventListener('mouseleave', hideTooltip);
+  btn.addEventListener('focus', function() {
+    document.getElementById('tt-id').textContent = count + (count === 1 ? ' recording' : ' recordings');
+    document.getElementById('tt-name').textContent = cluster.label;
+    document.getElementById('tt-loc').textContent = cluster.region;
+    document.getElementById('tt-noaudio').textContent = 'Open the list';
+    tooltip.classList.add('visible');
+  });
+  btn.addEventListener('blur', hideTooltip);
+  markerLayer.appendChild(btn);
+});
+
+function mapPoint(svgX, svgY) {
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+  const pt = svg.createSVGPoint();
+  pt.x = svgX;
+  pt.y = svgY;
+  const screen = pt.matrixTransform(ctm);
+  const mapRect = document.getElementById('mapRegion').getBoundingClientRect();
+  return { x: screen.x - mapRect.left, y: screen.y - mapRect.top, mapRect };
+}
+
+function layoutMarkers() {
+  const origin = mapPoint(0, 0);
+  if (!origin) return;
+  const placed = clusters.map(cluster => {
+    const p = mapPoint(cluster.x, cluster.y);
+    return { cluster, x: p.x, y: p.y, dx: p.x, dy: p.y, r: 14 };
+  });
+  for (let pass = 0; pass < 24; pass++) {
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        let dx = placed[j].dx - placed[i].dx;
+        let dy = placed[j].dy - placed[i].dy;
+        let dist = Math.hypot(dx, dy) || 0.01;
+        const min = placed[i].r + placed[j].r + 22;
+        if (dist < min) {
+          const push = (min - dist) / 2;
+          dx /= dist;
+          dy /= dist;
+          placed[i].dx -= dx * push;
+          placed[i].dy -= dy * push;
+          placed[j].dx += dx * push;
+          placed[j].dy += dy * push;
+        }
+      }
+    }
+  }
+  placed.forEach(p => {
+    p.cluster.btn.style.left = p.dx + 'px';
+    p.cluster.btn.style.top = p.dy + 'px';
+  });
+  const unit = mapPoint(0, 1);
+  const pxPerUnit = unit.y - origin.y || 1;
+  document.querySelectorAll('.region-label').forEach(label => {
+    const ax = Number(label.dataset.ax);
+    const ay = Number(label.dataset.ay);
+    const anchor = mapPoint(ax, ay);
+    let nearest = placed[0];
+    placed.forEach(p => {
+      if (Math.hypot(p.dx - anchor.x, p.dy - anchor.y) < Math.hypot(nearest.dx - anchor.x, nearest.dy - anchor.y)) nearest = p;
+    });
+    const near = nearest && Math.hypot(nearest.dx - anchor.x, nearest.dy - anchor.y) < 90;
+    const targetY = near ? nearest.dy - nearest.r - 18 : anchor.y - 22;
+    label.setAttribute('y', ay + (targetY - anchor.y) / pxPerUnit);
+  });
+  if (openedCluster) placeClusterList(openedCluster);
+}
+
+function rectsOverlap(a, b, pad) {
+  pad = pad || 0;
+  return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+}
+
+function placeClusterList(cluster) {
+  const panel = document.getElementById('clusterList');
+  const map = document.getElementById('mapRegion');
+  const mapRect = map.getBoundingClientRect();
+  const panelW = Math.min(300, mapRect.width - 24);
+  panel.style.width = panelW + 'px';
+  const audible = document.getElementById('audibleStrip');
+  let limitBottom = mapRect.height - 12;
+  if (audible && audible.style.display !== 'none') {
+    const audibleTop = audible.getBoundingClientRect().top - mapRect.top;
+    if (audibleTop > 120) limitBottom = Math.min(limitBottom, audibleTop - 12);
+  }
+  panel.style.maxHeight = Math.max(180, limitBottom - 12) + 'px';
+  const panelH = Math.min(panel.offsetHeight, limitBottom - 12);
+  const obstacles = [];
+  clusters.forEach(c => {
+    const r = c.btn.getBoundingClientRect();
+    obstacles.push({
+      left: r.left - mapRect.left,
+      top: r.top - mapRect.top,
+      right: r.right - mapRect.left,
+      bottom: r.bottom - mapRect.top
+    });
+  });
+  document.querySelectorAll('.region-label').forEach(label => {
+    const r = label.getBoundingClientRect();
+    obstacles.push({
+      left: r.left - mapRect.left,
+      top: r.top - mapRect.top,
+      right: r.right - mapRect.left,
+      bottom: r.bottom - mapRect.top
+    });
+  });
+  const marker = cluster.btn.getBoundingClientRect();
+  const my = marker.top - mapRect.top + marker.height / 2;
+  function clamp(pos) {
+    return {
+      left: Math.max(12, Math.min(pos.left, mapRect.width - panelW - 12)),
+      top: Math.max(12, Math.min(pos.top, mapRect.height - panelH - 12))
+    };
+  }
+  let pos = clamp({
+    left: (marker.right - mapRect.left) + 28,
+    top: my - 40
+  });
+  for (let step = 0; step < 8; step++) {
+    const box = { left: pos.left, top: pos.top, right: pos.left + panelW, bottom: pos.top + panelH };
+    const hit = obstacles.find(o => rectsOverlap(box, o, 14));
+    if (!hit) break;
+    const toRight = hit.right + 16;
+    const below = hit.bottom + 16;
+    if (toRight + panelW <= mapRect.width - 12) pos = clamp({ left: toRight, top: pos.top });
+    else pos = clamp({ left: pos.left, top: below });
+  }
+  const room = Math.max(180, limitBottom - pos.top);
+  panel.style.maxHeight = room + 'px';
+  panel.style.left = pos.left + 'px';
+  panel.style.top = pos.top + 'px';
+}
 
 function openCluster(cluster) {
   const panel = document.getElementById('clusterList');
@@ -963,73 +1190,21 @@ function openCluster(cluster) {
     li.append(link, meta);
     list.appendChild(li);
   });
+  openedCluster = cluster;
   panel.hidden = false;
+  placeClusterList(cluster);
   const first = list.querySelector('a');
   if (first) first.focus();
 }
 
-clusters.forEach(cluster => {
-  const g = document.createElementNS(ns, 'g');
-  g.setAttribute('class', 'cluster');
-  g.setAttribute('tabindex', '0');
-  g.setAttribute('role', 'button');
-  const count = cluster.members.length;
-  g.setAttribute('aria-label', cluster.label + ', ' + count + (count === 1 ? ' recording' : ' recordings'));
-  const ring = document.createElementNS(ns, 'circle');
-  ring.setAttribute('cx', cluster.x);
-  ring.setAttribute('cy', cluster.y);
-  ring.setAttribute('r', count > 1 ? 22 : 14);
-  ring.setAttribute('class', 'specimen-ring');
-  const dot = document.createElementNS(ns, 'circle');
-  dot.setAttribute('cx', cluster.x);
-  dot.setAttribute('cy', cluster.y);
-  dot.setAttribute('r', count > 1 ? 11 : 5);
-  dot.setAttribute('class', 'cluster-dot');
-  g.append(ring, dot);
-  if (count > 1) {
-    const t = document.createElementNS(ns, 'text');
-    t.setAttribute('x', cluster.x);
-    t.setAttribute('y', cluster.y + 1);
-    t.setAttribute('text-anchor', 'middle');
-    t.setAttribute('dominant-baseline', 'middle');
-    t.setAttribute('class', 'cluster-count');
-    t.textContent = String(count);
-    g.appendChild(t);
-  }
-  dotsG.appendChild(g);
-  clusterEls[cluster.id] = { ring, dot };
-  cluster.members.forEach(m => { specCluster[m.spec.id] = cluster; });
-
-  function show(e) {
-    document.getElementById('tt-id').textContent = count + (count === 1 ? ' recording' : ' recordings');
-    document.getElementById('tt-name').textContent = cluster.label;
-    document.getElementById('tt-loc').textContent = cluster.region;
-    document.getElementById('tt-noaudio').textContent = 'Open the list';
-    tooltip.classList.add('visible');
-    if (e && e.clientX) moveTooltip(e);
-  }
-  g.addEventListener('mouseenter', show);
-  g.addEventListener('mousemove', function(e) { moveTooltip(e); });
-  g.addEventListener('mouseleave', hideTooltip);
-  g.addEventListener('focus', show);
-  g.addEventListener('blur', hideTooltip);
-  g.addEventListener('click', function(e) {
-    e.stopPropagation();
-    setListenerPos(cluster.x + 18, cluster.y + 8);
-    openCluster(cluster);
-  });
-  g.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setListenerPos(cluster.x + 18, cluster.y + 8);
-      openCluster(cluster);
-    }
-  });
-});
-
 document.getElementById('clusterListClose').addEventListener('click', function() {
+  openedCluster = null;
   document.getElementById('clusterList').hidden = true;
 });
+
+layoutMarkers();
+window.addEventListener('resize', layoutMarkers);
+requestAnimationFrame(layoutMarkers);
 
 // Move listener to front
 svg.appendChild(falloffRingEl);
@@ -1267,9 +1442,7 @@ function updateGains() {
     if (cluster && proximity > 0.1) cluster._audible = true;
   });
   clusters.forEach(cluster => {
-    const el = clusterEls[cluster.id];
-    if (!el) return;
-    el.ring.classList.toggle('active', !!cluster._audible);
+    if (cluster.btn) cluster.btn.classList.toggle('is-audible', !!cluster._audible);
     cluster._audible = false;
   });
 
@@ -1338,7 +1511,7 @@ function endWalk() {
   stopAllSources();
 
   // Clear visual state
-  Object.values(clusterEls).forEach(({ ring }) => ring.classList.remove('active'));
+  clusters.forEach(cluster => { if (cluster.btn) cluster.btn.classList.remove('is-audible'); });
   audibleStrip.style.display = 'none';
   Object.values(audibleEls).forEach(el => el.classList.remove('visible', 'loud'));
 
